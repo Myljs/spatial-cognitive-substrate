@@ -1,79 +1,64 @@
 # Spatial Cognitive Substrate
 
-> **给 LLM Agent 装上空间推理能力，再让它们学会自己改进自己。**
-> Spatial reasoning for LLM agents, evolutionary self-improvement built in.
+> **LLM 算不准坐标？让算法来算。想让它自己变好？进化循环来迭代。**
+> This is an experiment platform. Every PR is an evolution experiment.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)]()
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Experiments Welcome](https://img.shields.io/badge/Experiments-Welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 ---
 
-## 为什么需要这个框架？
+## 这是在做什么
 
-LLM 可以说"把桌子放在窗户旁边"，但永远算不出那张桌子的坐标。
+LLM 可以说"把桌子放在窗户旁边"，但永远算不出坐标。
 LLM 可以优化一段代码的参数，但不会自己决定"该停在这里了"。
 
-空间认知基座解决了这两个问题：
+**这套框架解决这两个问题：**
 
-1. **空间推理** — 把自然语言空间描述翻译为可计算的几何约束
-2. **自我改进** — Agent 自动分析自身表现、提出改进方案、验证效果、锁定最优配置
-
----
-
-## 核心机制
-
-### 空间推理引擎
-
-```
-自然语言 → 约束提取 → 几何求解 → 六维验证 → 输出坐标
-```
-
-六维验证检查：边界完整性 · 重叠 · 通道宽度 · 可达性 · 朝向 · 人因工程
-
-基于 shapely，纯 CPU 运行，无 GPU 依赖。
-
-### 自我改进进化循环
-
-```
-MetaAgent分析Archive → 提出改进方案 → 执行评估 → 写入Archive → 收敛判定 → 锁定
-```
-
-受 Meta FAIR 的 HyperAgents 论文启发，我们在生产环境中验证了完整的循环。
+1. **声明式布局引擎** — LLM 出策略（"grid 3行2列间距2m"），算法算坐标。不需要 LLM 会几何，只需要它会选策略。
+2. **自我改进进化循环** — Agent 自动分析自身表现、调参数、验证效果、收敛到最优。你不需要人工判断"这个参数好不好"。
 
 ---
 
-## 实验数据
+## 怎么参与
 
-| Agent | 优化前 | 优化后 | 改进幅度 | 代数 |
-|:------|:------:|:------:|:--------:|:----:|
-| 代码生成（Codex） | 4719ms | **3920ms** | −17% | 5 |
-| 视觉分析（Bailian） | 14992ms | **2121ms** | −86% | 3 |
-| SVG制图（OpenClaw） | 80% viewBox | **100%** | +20% | 3 |
-| 文档审计（Hermes） | ❌ 不稳定 | 框架正确终止 | — | 1 |
+这不是一个"你下载来用"的工具。这是一个**实验平台**——你可以在自己的 Agent 上跑进化实验，每一次实验都在帮助这个框架变得更聪明。
 
-关键发现：**约束输出格式比优化输入描述有效一个数量级**（−86% vs −14%）。
-
----
-
-## 快速上手
+**贡献一条实验记录：**
 
 ```bash
-# 空间推理（pip 安装，即将发布）
-pip install spatial-primitives
+# 1. 跑声明式布局 demo（10 秒）
+python layout_engine.py --strategy grid --cols 3 --rows 2 --width 40 --height 30
 
-# 或者直接使用源码
-from src.spatial_primitives import distance, channel_width, path_exists
+# 2. 在你的 Agent 上跑进化实验（需要 LLM API）
+python evolution_engine.py --experiment experiments/config.yaml --auto
 
-# 计算两个物体之间的距离
-dist = distance((0, 0), (3, 4))  # 返回 5.0
-
-# 检查通道宽度是否达标
-result = channel_width(objects, min_width=1.5)
-
-# 运行进化循环优化你的 Agent
-python src/evolution_engine.py --experiment experiments/config.yaml --auto
+# 3. 提交你的实验结果
+#    Fork → 添加你的 archive.jsonl → PR
 ```
+
+**每条实验记录包含：**
+
+```json
+{"generation": 0, "agent": "codex", "fitness_score": 0.636, "config": "baseline"}
+{"generation": 1, "agent": "codex", "fitness_score": 0.765, "config_diff": {"temperature": "1.0→0.3"}}
+```
+
+框架会自动和已有实验结果做对比，识别更好的配置。
+
+---
+
+## 当前实验成果
+
+| Agent | 优化前 | 优化后 | 改进 | 发现者 |
+|:------|:------:|:------:|:----:|:-------|
+| 代码生成 (Codex) | 4719ms | **3920ms** | −17% | 内部 |
+| 视觉分析 (Bailian) | 14992ms | **2121ms** | −86% | 内部 |
+| SVG制图 (OpenClaw) | 80% viewBox | **100%** | +20% | 内部 |
+| 空间布局 (Spatial) | 66.7% pass | **100%** | +33.3pp | 内部 |
+
+**下一个实验可能来自你。** 如果你在自己的 Agent 上跑出了不一样的数据，提 PR。
 
 ---
 
@@ -81,35 +66,28 @@ python src/evolution_engine.py --experiment experiments/config.yaml --auto
 
 ```
 spatial-cognitive-substrate/
-├── src/
-│   ├── spatial_primitives.py   # 空间原语库（shapely 后端）
-│   ├── evolution_engine.py     # 进化循环引擎
-│   └── api_cache.py            # API 响应缓存层
-├── docs/
-│   ├── theory.md               # 技术深潜：实验发现与理论连接
-│   └── architecture.md         # 架构说明
+├── layout_engine.py         # 声明式布局核心（单文件，~200行）
+├── evolution_engine.py      # 进化循环引擎（v0.2）
 ├── experiments/
-│   ├── config.yaml             # 实验配置模板
-│   └── archive.jsonl           # 实验数据归档（脱敏）
-├── skills/                     # Agent 技能定义
-│   └── sample/SKILL.md
-├── AGENTS.md                   # AI Agent 行为指南
-├── CONTRIBUTING.md             # 贡献指南
-└── README.md
+│   ├── config.yaml          # 实验配置模板
+│   └── archive.jsonl        # 公开实验记录
+├── README.md
+├── CONTRIBUTING.md          # 贡献指南：怎么跑实验、怎么提PR
+└── LICENSE                  # Apache 2.0
 ```
 
 ---
 
-## 引用
+## 在做什么实验
 
-```bibtex
-@software{spatial_cognitive_substrate_2026,
-  title = {Spatial Cognitive Substrate: Self-Improving Multi-Agent System},
-  year = {2026},
-  url = {https://github.com/your-org/spatial-cognitive-substrate}
-}
-```
+| Tag | 内容 | 状态 |
+|:----|:-----|:------|
+| v0.1 | 声明式布局引擎，单文件可独立运行 | ✅ **当前** |
+| v0.2 | 进化循环引擎，可跑实验 | 即将发布 |
+| v0.3 | 实验 archive 阅读器 + 收敛曲线 | 计划中 |
 
 ---
 
-**License:** Apache 2.0 · **状态:** 研究验证阶段 · **PR welcomed**
+## License
+
+Apache 2.0 — 可以商用、可以修改、可以发 PR。
