@@ -21,6 +21,10 @@ LLM 可以优化一段代码的参数，但不会自己决定"该停在这里了
 
 ---
 
+> ⚠️ **Python 环境**：如果遇到 `PEP 668` 错误，请使用 `pip install -r requirements.txt --break-system-packages`，或先创建虚拟环境（`python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`）。
+
+---
+
 ## 怎么参与
 
 这不是一个"你下载来用"的工具。这是一个**实验平台**——你可以在自己的 Agent 上跑进化实验，每一次实验都在帮助这个框架变得更聪明。
