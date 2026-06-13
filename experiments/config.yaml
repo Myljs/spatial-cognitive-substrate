@@ -1,0 +1,23 @@
+# Experiment configuration template
+experiment_id: "example-experiment"
+target_agent: "codex"
+status: "active"
+
+# Evaluation parameters
+evaluation:
+  max_tokens: 4000
+  temperature: 0.3
+  system_prompt: "Generate concise Python code only."
+
+# Success criteria
+success_criteria:
+  primary:
+    - metric: "avg_duration_ms"
+      target: 3000
+    - metric: "success_rate"
+      target: 0.95
+
+# Termination
+termination:
+  max_generations: 10
+  no_improvement_limit: 3
