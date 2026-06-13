@@ -1,2 +1,5 @@
 {"generation": 0, "parent_id": "", "experiment": "example-experiment", "agent": "codex", "fitness_score": 0.636, "avg_duration_ms": 4719, "success_rate": 1.0, "total_calls": 10, "verdict": "baseline", "promoted_to_production": false}
 {"generation": 1, "parent_id": "gen_000", "experiment": "example-experiment", "agent": "codex", "fitness_score": 0.765, "avg_duration_ms": 3920, "success_rate": 1.0, "total_calls": 10, "config_diff": {"max_tokens": "6000→4000", "temperature": "default→0.3"}, "verdict": "optimal", "promoted_to_production": true}
+{"generation": 0, "parent_id": "", "experiment": "demo", "agent": "demo-agent", "fitness_score": 0.7558, "verdict": "demo", "promoted_to_production": false, "timestamp": "2026-06-13T11:20:21.316749"}
+{"generation": 1, "parent_id": "gen_000", "experiment": "demo", "agent": "demo-agent", "fitness_score": 0.46, "verdict": "demo", "promoted_to_production": false, "timestamp": "2026-06-13T11:20:21.317813"}
+{"generation": 2, "parent_id": "gen_001", "experiment": "demo", "agent": "demo-agent", "fitness_score": 0.51, "verdict": "demo", "promoted_to_production": false, "timestamp": "2026-06-13T11:20:21.318140"}

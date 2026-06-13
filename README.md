@@ -66,14 +66,15 @@ python evolution_engine.py --experiment experiments/config.yaml --auto
 
 ```
 spatial-cognitive-substrate/
-├── layout_engine.py         # 声明式布局核心（单文件，~200行）
-├── evolution_engine.py      # 进化循环引擎（v0.2）
+├── layout_engine.py          # 声明式布局核心（单文件，CLI+SVG）
+├── src/evolution_engine.py   # 进化循环引擎（v0.2）
 ├── experiments/
-│   ├── config.yaml          # 实验配置模板
-│   └── archive.jsonl        # 公开实验记录
+│   ├── config.yaml           # 实验配置模板
+│   └── archive.jsonl         # 公开实验记录
+├── AGENTS.md                 # AI Agent 行为指南
+├── CONTRIBUTING.md           # 贡献指南
 ├── README.md
-├── CONTRIBUTING.md          # 贡献指南：怎么跑实验、怎么提PR
-└── LICENSE                  # Apache 2.0
+└── LICENSE                   # Apache 2.0
 ```
 
 ---

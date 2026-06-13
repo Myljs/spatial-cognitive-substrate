@@ -6,6 +6,7 @@ A reusable framework for running evolutionary optimization on LLM agent configur
 Inspired by Meta FAIR's HyperAgents (ICLR 2026).
 
 Usage:
+    python evolution_engine.py --demo                      # 模拟进化（无需 API）
     python evolution_engine.py --experiment experiments/config.yaml --dry-run
     python evolution_engine.py --experiment experiments/config.yaml --auto
 
@@ -59,6 +60,7 @@ def call_llm(messages: list, model: str = "deepseek-v4-flash",
              max_tokens: int = 2000, temperature: float = 0.3) -> str:
     """Call an LLM API through a compatible endpoint."""
     url = os.environ.get("LLM_API_URL", "http://localhost:18899/v1/chat/completions")
+    # 设置 LLM_API_URL 环境变量指向你的 API 端点
     payload = json.dumps({
         "messages": messages, "model": model,
         "max_tokens": max_tokens, "temperature": temperature,
@@ -174,11 +176,46 @@ def run(config_path: str, auto: bool = False, dry_run: bool = False):
     print(f"\n🏁 Evolution complete. Archive: {len(archive)} generations.")
 
 
+def demo():
+    """模拟进化循环——无需API，展示框架工作原理"""
+    print("\n🧬 Evolution Engine DEMO")
+    print("=" * 40)
+    print("Running simulated evolution (no API required)...\n")
+
+    # 模拟3代进化
+    import random
+    random.seed(42)
+
+    for gen in range(3):
+        fitness = round(random.uniform(0.5, 0.9) - gen * 0.05, 4)
+        print(f"  Gen{gen}: fitness={fitness} (simulated)")
+        archive_push({
+            "generation": gen, "parent_id": f"gen_{gen-1:03d}" if gen > 0 else "",
+            "experiment": "demo", "agent": "demo-agent",
+            "fitness_score": fitness,
+            "verdict": "demo",
+            "promoted_to_production": False,
+        })
+
+    print(f"\n✅ Demo complete. Archive: experiments/archive.jsonl")
+    print("To run a real experiment:")
+    print("  1. Set LLM_API_URL environment variable")
+    print("  2. Create an experiment config YAML")
+    print("  3. Run: python evolution_engine.py --experiment config.yaml --auto")
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Self-Improving Agent Evolution Engine")
-    parser.add_argument("--experiment", required=True, help="Experiment config YAML")
+    parser.add_argument("--experiment", help="Experiment config YAML")
+    parser.add_argument("--demo", action="store_true", help="Run demo (no API required)")
     parser.add_argument("--dry-run", action="store_true", help="Preview only")
     parser.add_argument("--auto", action="store_true", help="Auto mode: apply + evaluate")
     args = parser.parse_args()
-    run(args.experiment, auto=args.auto, dry_run=args.dry_run)
+
+    if args.demo:
+        demo()
+    elif args.experiment:
+        run(args.experiment, auto=args.auto, dry_run=args.dry_run)
+    else:
+        parser.print_help()
